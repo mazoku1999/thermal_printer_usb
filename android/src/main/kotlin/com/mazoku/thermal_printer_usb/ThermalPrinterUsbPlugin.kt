@@ -751,7 +751,7 @@ class ThermalPrinterUsbPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
                 null
             )
         } catch (e: Exception) {
-            result.error("ENCODE_ERROR", "Encoding error: \${e.message}", null)
+            result.error("ENCODE_ERROR", "Encoding error: ${e.message}", null)
         }
     }
 
