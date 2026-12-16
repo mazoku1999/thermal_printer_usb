@@ -1,3 +1,10 @@
+## Unreleased
+
+* Fix persisted log entries getting the current time instead of their original timestamp when reloaded
+* Fix native encoding errors showing `${e.message}` instead of the cause
+* Document the actual `minSdkVersion` (24)
+* Add unit tests and continuous integration
+
 ## 1.0.0
 
 * 🎉 Initial release

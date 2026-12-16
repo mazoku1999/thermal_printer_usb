@@ -37,7 +37,8 @@ Flutter plugin for **USB thermal printers** (ESC/POS) on Android. Discover, conn
 
 ```yaml
 dependencies:
-  thermal_printer_usb: ^1.0.0
+  thermal_printer_usb:
+    git: https://github.com/mazoku1999/thermal_printer_usb.git
 ```
 
 ### 2. Android setup
@@ -86,7 +87,7 @@ Then create the USB device filter file at `android/app/src/main/res/xml/device_f
 
 #### minSdkVersion
 
-Make sure your `minSdkVersion` is at least **21** in `android/app/build.gradle`.
+Make sure your `minSdkVersion` is at least **24** in `android/app/build.gradle`.
 
 ### 3. Initialize
 
