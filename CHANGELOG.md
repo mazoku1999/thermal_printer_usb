@@ -1,3 +1,8 @@
+## 1.0.1
+
+* Migrate to built-in Kotlin, which removes the Kotlin Gradle Plugin warning when building apps
+* Require Flutter 3.44 / Dart 3.12 or later
+
 ## 1.0.0
 
 * 🎉 Initial release

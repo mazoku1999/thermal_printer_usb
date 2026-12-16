@@ -33,6 +33,8 @@ Flutter plugin for **USB thermal printers** (ESC/POS) on Android. Discover, conn
 
 ## Getting started
 
+Requires Flutter 3.44 or later.
+
 ### 1. Add dependency
 
 ```yaml
