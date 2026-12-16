@@ -26,23 +26,25 @@ class PrinterLogEntry {
   /// Transfer time in milliseconds (only for print operations).
   final int? transferTimeMs;
 
-  /// Creates a [PrinterLogEntry].
+  /// Creates a [PrinterLogEntry], stamped with the current time unless
+  /// [timestamp] is given.
   PrinterLogEntry({
     required this.operation,
     required this.success,
     this.details,
     this.transferTimeMs,
-  }) : timestamp = DateTime.now();
+    DateTime? timestamp,
+  }) : timestamp = timestamp ?? DateTime.now();
 
   /// Creates a [PrinterLogEntry] from a JSON map (for deserialization).
   factory PrinterLogEntry.fromJson(Map<String, dynamic> json) {
-    final entry = PrinterLogEntry(
+    return PrinterLogEntry(
       operation: json['op'] as String,
       success: json['ok'] as bool,
       details: json['d'] as String?,
       transferTimeMs: json['ms'] as int?,
+      timestamp: DateTime.tryParse(json['t'] as String? ?? ''),
     );
-    return entry;
   }
 
   /// Serializes this entry to a compact JSON map.
