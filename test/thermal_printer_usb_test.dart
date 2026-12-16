@@ -108,6 +108,42 @@ void main() {
     expect(printer.pendingJobCount, 1);
   });
 
+  testWidgets('polling alerts once per change while the printer is idle', (
+    tester,
+  ) async {
+    await connect();
+    final alerts = <PrinterAlertType>[];
+    final subscription = printer.printerAlertStream.listen(
+      (alert) => alerts.add(alert.type),
+    );
+    addTearDown(subscription.cancel);
+
+    Future<void> poll(Map<String, Object> status) async {
+      native['getPrinterStatus'] = (_) => {'supported': true, ...status};
+      await tester.pump(const Duration(seconds: 30));
+      await tester.pump();
+    }
+
+    await poll({'paperOk': true});
+    expect(alerts, isEmpty);
+
+    await poll({'paperOk': false});
+    await poll({'paperOk': false});
+    expect(alerts, [PrinterAlertType.noPaper]);
+
+    await poll({'coverClosed': false});
+    expect(alerts.skip(1), [
+      PrinterAlertType.coverOpen,
+      PrinterAlertType.paperOk,
+    ]);
+
+    await poll({});
+    expect(alerts.last, PrinterAlertType.coverClosed);
+
+    // Stops the polling timer before the test checks for pending timers.
+    await printer.disconnect();
+  });
+
   test('encodeText() uses CP850 by default and returns the bytes', () async {
     native['encodeText'] = (_) => Uint8List.fromList([0x82]);
 

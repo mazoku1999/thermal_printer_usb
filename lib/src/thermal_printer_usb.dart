@@ -212,10 +212,10 @@ class ThermalPrinterUsb {
   /// ```
   Stream<PrinterAlert> get printerAlertStream => _printerAlertController.stream;
 
-  /// Stream of full printer status updates pushed by ASB (Automatic Status Back).
+  /// Stream of full printer status updates.
   ///
-  /// Emits a [PrinterStatus] every time the printer's physical state changes
-  /// (cover, paper, errors). This is a native push from the printer — no polling.
+  /// Emits a [PrinterStatus] every 30 seconds while connected and before each
+  /// print, as long as the printer supports status queries.
   ///
   /// ```dart
   /// printer.printerStatusStream.listen((status) {
@@ -1042,7 +1042,7 @@ class ThermalPrinterUsb {
       _printerAlertController.add(
         const PrinterAlert(
           PrinterAlertType.noPaper,
-          message: 'Error de impresora — verifique papel y tapa',
+          message: 'Printer error — check paper and cover',
         ),
       );
       _paperWarningController.add(PaperWarning.empty);
@@ -1286,14 +1286,11 @@ class ThermalPrinterUsb {
 
     _polling = true;
     try {
-      final status = await getPrinterStatus();
-      if (!status.supported) {
-        _polling = false;
-        return;
-      }
-
+      // getPrinterStatus() overwrites _lastStatus, so read it first.
       final prev = _lastStatus;
-      _lastStatus = status;
+      final status = await getPrinterStatus();
+      if (!status.supported) return;
+
       _printerStatusController.add(status);
 
       // ─── Emit alerts only on state CHANGES ───
@@ -1305,7 +1302,7 @@ class ThermalPrinterUsb {
         _printerAlertController.add(
           const PrinterAlert(
             PrinterAlertType.paperNearEnd,
-            message: 'Papel por acabarse',
+            message: 'Paper is near end',
           ),
         );
       }
@@ -1317,7 +1314,7 @@ class ThermalPrinterUsb {
         _printerAlertController.add(
           const PrinterAlert(
             PrinterAlertType.noPaper,
-            message: 'Sin papel detectado',
+            message: 'No paper detected',
           ),
         );
       }
@@ -1328,7 +1325,7 @@ class ThermalPrinterUsb {
         _printerAlertController.add(
           const PrinterAlert(
             PrinterAlertType.coverOpen,
-            message: 'Tapa de impresora abierta',
+            message: 'Printer cover is open',
           ),
         );
       }
@@ -1339,7 +1336,7 @@ class ThermalPrinterUsb {
         _printerAlertController.add(
           const PrinterAlert(
             PrinterAlertType.coverClosed,
-            message: 'Tapa cerrada — impresora lista',
+            message: 'Cover closed — printer ready',
           ),
         );
       }
@@ -1350,7 +1347,7 @@ class ThermalPrinterUsb {
         _printerAlertController.add(
           const PrinterAlert(
             PrinterAlertType.paperOk,
-            message: 'Papel detectado — impresora lista',
+            message: 'Paper detected — printer ready',
           ),
         );
       }
