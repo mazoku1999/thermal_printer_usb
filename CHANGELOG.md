@@ -1,10 +1,3 @@
-## Unreleased
-
-* Fix persisted log entries getting the current time instead of their original timestamp when reloaded
-* Fix native encoding errors showing `${e.message}` instead of the cause
-* Document the actual `minSdkVersion` (24)
-* Add unit tests and continuous integration
-
 ## 1.0.0
 
 * 🎉 Initial release
@@ -18,6 +11,9 @@
 * Auto-reconnect by VID/PID
 * Print queue with 3 retries
 * Paper warning stream (global alerts)
+* Printer alert stream (cover, paper, slow transfers, queued jobs)
+* Status polling every 30 seconds while connected
+* Native text encoding for accented characters (CP850, CP858, CP1252, and more)
 * Structured logging (circular buffer, persisted to disk)
 * USB event stream (attach, detach, connection_lost)
 * Connection state stream
