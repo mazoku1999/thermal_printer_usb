@@ -15,7 +15,7 @@ Flutter plugin for **USB thermal printers** (ESC/POS) on Android. Discover, conn
 | 📊 Hardware status | DLE EOT 2/3/4 — paper, cover, cutter, errors, raw bytes |
 | 🔄 Auto-reconnect | Restores connection by VID/PID on re-plug |
 | 📋 Print queue | Failed jobs queued with 3 retries |
-| ⚠️ Paper alerts | Stream-based warnings before each print |
+| ⚠️ Alerts | Streams for paper, cover, slow transfers and queued jobs |
 | 🔤 Text encoding | Native charset conversion (CP850, CP437, CP1252, etc.) |
 | 📝 Structured logging | Circular buffer (100 entries), persisted to disk as JSON |
 | 🔌 Real connection check | Zero-byte bulk transfer to detect dead cables |
@@ -37,8 +37,7 @@ Flutter plugin for **USB thermal printers** (ESC/POS) on Android. Discover, conn
 
 ```yaml
 dependencies:
-  thermal_printer_usb:
-    git: https://github.com/mazoku1999/thermal_printer_usb.git
+  thermal_printer_usb: ^1.0.0
 ```
 
 ### 2. Android setup
@@ -265,6 +264,26 @@ printer.paperWarningStream.listen((warning) {
 });
 ```
 
+### Printer alerts
+
+While connected, the plugin checks the printer every 30 seconds and alerts once per change. Use `alert.type` to show your own message; `alert.message` is in English.
+
+```dart
+printer.printerAlertStream.listen((alert) {
+  switch (alert.type) {
+    case PrinterAlertType.noPaper:
+      showAlert('No paper!');
+    case PrinterAlertType.coverOpen:
+      showAlert('Close the cover');
+    default:
+      print(alert);
+  }
+});
+
+// Full status, on every check and before each print
+printer.printerStatusStream.listen((status) => print(status.summaryText));
+```
+
 ### Global paper alert widget (optional)
 
 Wrap your app with the `PaperWarningListener` widget to show automatic dialogs:
@@ -346,7 +365,7 @@ for (final log in printer.logs) {
 // Example output:
 // [2026-02-17T04:10:00] connect: OK — TM-T20IIIL
 // [2026-02-17T04:10:01] print: OK — receipt_1234 (1024 bytes) (45ms)
-// [2026-02-17T04:10:02] paper_check: FAIL — Paper near end
+// [2026-02-17T04:10:02] paper_check: FAIL — BLOCKED: NO PAPER
 
 // Clear all logs
 printer.clearLogs();
@@ -407,7 +426,9 @@ final printer2 = ThermalPrinterUsb.custom(
 |--------|------|-------------|
 | `usbEventStream` | `UsbEvent` | Attach/detach/connection_lost (first event = snapshot) |
 | `connectionStateStream` | `PrinterConnectionState` | Lifecycle changes (first event = current) |
-| `paperWarningStream` | `PaperWarning` | Paper alerts before each print |
+| `paperWarningStream` | `PaperWarning` | Paper alerts, while idle and before each print |
+| `printerAlertStream` | `PrinterAlert` | Cover, paper, slow transfer and queued job alerts |
+| `printerStatusStream` | `PrinterStatus` | Full status, every 30 seconds and before each print |
 
 ---
 
@@ -487,6 +508,15 @@ Physical status from ESC/POS DLE EOT commands.
 | `ok` | Paper level normal |
 | `nearEnd` | Paper roll running low |
 | `empty` | No paper detected |
+
+### PrinterAlert
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `type` | `PrinterAlertType` | `coverOpen`, `coverClosed`, `noPaper`, `paperNearEnd`, `paperOk`, `slowTransfer` or `jobQueued` |
+| `message` | `String?` | Details in English |
+| `transferTimeMs` | `int?` | Transfer time (only for `slowTransfer`) |
+| `pendingJobs` | `int?` | Queued jobs (only for `jobQueued`) |
 
 ### PrintJob
 
